@@ -5,9 +5,22 @@ import { Ionicons } from '@expo/vector-icons';
 const EditChapterScreen = ({ navigation, route }) => {
   const { chapterNumber = 1, chapterTitle = `Chapter ${chapterNumber}` } = route.params || {};
   const [content, setContent] = useState('');
+  const [status, setStatus] = useState('draft'); // 'draft' or 'published'
 
-  const handleSave = () => {
-    // Save chapter content
+  const handleSaveDraft = () => {
+    // Save chapter content as draft
+    setStatus('draft');
+    // TODO: Save to backend/storage with status: 'draft'
+    console.log('Saved as draft');
+    // Optionally show a toast/alert confirming save
+  };
+
+  const handlePublish = () => {
+    // Publish the chapter
+    setStatus('published');
+    // TODO: Save to backend/storage with status: 'published'
+    console.log('Chapter published');
+    // Show success message and navigate back
     navigation.goBack();
   };
 
@@ -18,9 +31,12 @@ const EditChapterScreen = ({ navigation, route }) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Edit Chapter</Text>
-        <TouchableOpacity onPress={handleSave}>
-          <Text style={styles.saveButton}>Save</Text>
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>Edit Chapter</Text>
+          <Text style={styles.statusBadge}>{status === 'draft' ? 'Draft' : 'Published'}</Text>
+        </View>
+        <TouchableOpacity onPress={handleSaveDraft}>
+          <Text style={styles.saveButton}>Save Draft</Text>
         </TouchableOpacity>
       </View>
 
@@ -61,9 +77,14 @@ const EditChapterScreen = ({ navigation, route }) => {
           <Ionicons name="menu-outline" size={24} color="#000" />
         </TouchableOpacity>
         <View style={styles.toolbarSpacer} />
-        <TouchableOpacity style={styles.saveButtonContainer}>
-          <Ionicons name="save-outline" size={20} color="#fff" />
-          <Text style={styles.saveButtonText}>Save</Text>
+        <TouchableOpacity 
+          style={[styles.publishButtonContainer, status === 'published' && styles.publishedButton]}
+          onPress={handlePublish}
+        >
+          <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+          <Text style={styles.publishButtonText}>
+            {status === 'published' ? 'Published' : 'Publish'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -84,9 +105,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
+  headerCenter: {
+    alignItems: 'center',
+  },
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
+  },
+  statusBadge: {
+    fontSize: 11,
+    color: '#666',
+    marginTop: 2,
   },
   saveButton: {
     color: '#ff5722',
@@ -134,15 +163,18 @@ const styles = StyleSheet.create({
   toolbarSpacer: {
     flex: 1,
   },
-  saveButtonContainer: {
+  publishButtonContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ff5722',
+    backgroundColor: '#4CAF50',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
   },
-  saveButtonText: {
+  publishedButton: {
+    backgroundColor: '#666',
+  },
+  publishButtonText: {
     color: '#fff',
     marginLeft: 4,
     fontWeight: '600',

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 
 const EditBookScreen = ({ navigation, route }) => {
   const [book, setBook] = useState(route.params?.draft || {
@@ -9,7 +11,7 @@ const EditBookScreen = ({ navigation, route }) => {
     cover: 'https://picsum.photos/200/300',
     status: 'Ongoing',
     visibility: 'private',
-    chapters: [{ id: 1, title: 'Chapter 1', content: '' }]
+    chapters: [{ id: 1, title: 'Chapter 1', content: '' }, { id: 2, title: 'Chapter 2', content: '' }]
   });
 
   const categories = [
@@ -19,6 +21,33 @@ const EditBookScreen = ({ navigation, route }) => {
   ];
 
   const [selectedCategories, setSelectedCategories] = useState(['Fantasy']);
+
+  const pickImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    
+    if (status !== 'granted') {
+      alert('Sorry, we need camera roll permissions to change the cover!');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [2, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      // Resize to optimal size while maintaining quality
+      const manipResult = await manipulateAsync(
+        result.assets[0].uri,
+        [{ resize: { width: 800 } }], // Maintains aspect ratio
+        { compress: 0.8, format: SaveFormat.JPEG }
+      );
+      
+      setBook({ ...book, cover: manipResult.uri });
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -37,7 +66,7 @@ const EditBookScreen = ({ navigation, route }) => {
         {/* Cover Image */}
         <View style={styles.coverContainer}>
           <Image source={{ uri: book.cover }} style={styles.coverImage} />
-          <TouchableOpacity style={styles.changeCoverButton}>
+          <TouchableOpacity style={styles.changeCoverButton} onPress={pickImage}>
             <Text style={styles.changeCoverText}>Change Cover</Text>
           </TouchableOpacity>
         </View>
