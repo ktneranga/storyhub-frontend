@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, View, TouchableOpacity, ScrollView } from 'react-native';
 import { Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { PrimaryButton } from '../components';
+import { colors, spacing, typography } from '../theme';
 
 const LibraryScreen = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState('Reading');
@@ -14,16 +15,10 @@ const LibraryScreen = ({ navigation }) => {
         {tabs.map((tab) => (
           <TouchableOpacity
             key={tab}
-            style={[
-              styles.tab,
-              activeTab === tab && styles.activeTab
-            ]}
+            style={[styles.tab, activeTab === tab && styles.activeTab]}
             onPress={() => setActiveTab(tab)}
           >
-            <Text style={[
-              styles.tabText,
-              activeTab === tab && styles.activeTabText
-            ]}>{tab}</Text>
+            <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</Text>
             {activeTab === tab && <View style={styles.activeIndicator} />}
           </TouchableOpacity>
         ))}
@@ -32,12 +27,11 @@ const LibraryScreen = ({ navigation }) => {
       {/* Content */}
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.emptyText}>You haven't started reading any books yet.</Text>
-        <TouchableOpacity 
-          style={styles.browseButton}
+        <PrimaryButton
+          title="Browse Books"
           onPress={() => navigation.navigate('Home')}
-        >
-          <Text style={styles.browseButtonText}>Browse Books</Text>
-        </TouchableOpacity>
+          style={styles.browseButton}
+        />
       </ScrollView>
     </View>
   );
@@ -46,30 +40,29 @@ const LibraryScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   tabContainer: {
     flexDirection: 'row',
-    paddingTop: 50,
+    paddingTop: spacing.statusBarPadding,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: spacing.lg,
     position: 'relative',
   },
   activeTab: {
-    borderBottomColor: '#ff5722',
+    borderBottomColor: colors.primary,
   },
   tabText: {
-    fontSize: 16,
-    color: '#666',
-    fontWeight: '500',
+    ...typography.bodyMedium,
+    color: colors.textGray,
   },
   activeTabText: {
-    color: '#ff5722',
+    color: colors.primary,
     fontWeight: '600',
   },
   activeIndicator: {
@@ -77,31 +70,23 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '100%',
     height: 2,
-    backgroundColor: '#ff5722',
+    backgroundColor: colors.primary,
   },
   content: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
-    paddingBottom: 32,
+    paddingHorizontal: spacing.xxxl,
+    paddingBottom: spacing.xxxl,
   },
   emptyText: {
-    fontSize: 16,
-    color: '#666',
+    ...typography.body,
+    color: colors.textGray,
     textAlign: 'center',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   browseButton: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
     borderRadius: 24,
-  },
-  browseButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
   },
 });
 

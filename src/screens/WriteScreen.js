@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { SectionHeader, Badge } from '../components';
+import { colors, spacing, typography, borderRadius } from '../theme';
 
 const WriteScreen = ({ navigation }) => {
   const drafts = [
@@ -25,11 +27,11 @@ const WriteScreen = ({ navigation }) => {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>My Stories</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.newBookButton}
             onPress={() => navigation.navigate('EditBook')}
           >
-            <Ionicons name="add" size={20} color="#fff" />
+            <Ionicons name="add" size={20} color={colors.white} />
             <Text style={styles.newBookText}>New Book</Text>
           </TouchableOpacity>
         </View>
@@ -38,8 +40,8 @@ const WriteScreen = ({ navigation }) => {
         <Text style={styles.subsectionTitle}>Drafts</Text>
         <ScrollView>
           {drafts.map(draft => (
-            <TouchableOpacity 
-              key={draft.id} 
+            <TouchableOpacity
+              key={draft.id}
               style={styles.draftItem}
               onPress={() => navigation.navigate('EditBook', { draft })}
             >
@@ -52,7 +54,7 @@ const WriteScreen = ({ navigation }) => {
                   </Text>
                 </View>
                 <View style={styles.draftStatusTag}>
-                  <Ionicons name="document-outline" size={14} color="#666" />
+                  <Ionicons name="document-outline" size={14} color={colors.textGray} />
                   <Text style={styles.draftStatusText}>{draft.status}</Text>
                 </View>
               </View>
@@ -67,92 +69,88 @@ const WriteScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   header: {
-    padding: 16,
-    paddingTop: 50,
+    padding: spacing.lg,
+    paddingTop: spacing.statusBarPadding,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    ...typography.screenTitle,
   },
   section: {
-    padding: 16,
+    padding: spacing.lg,
     flex: 1,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    ...typography.sectionTitle,
   },
   newBookButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.pill,
   },
   newBookText: {
-    color: '#fff',
-    marginLeft: 4,
+    color: colors.white,
+    marginLeft: spacing.xs,
     fontWeight: '600',
   },
   subsectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 12,
-    color: '#666',
+    ...typography.bodyBold,
+    marginBottom: spacing.md,
+    color: colors.textGray,
   },
   draftItem: {
     flexDirection: 'row',
-    marginBottom: 16,
-    backgroundColor: '#f8f8f8',
-    borderRadius: 8,
-    padding: 12,
+    marginBottom: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
   },
   draftCover: {
     width: 60,
     height: 90,
-    borderRadius: 4,
+    borderRadius: borderRadius.sm,
   },
   draftInfo: {
-    marginLeft: 12,
+    marginLeft: spacing.md,
     flex: 1,
   },
   draftTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
+    ...typography.bodyBold,
+    marginBottom: spacing.xs,
   },
   draftDetails: {
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   draftText: {
-    color: '#666',
-    fontSize: 14,
+    color: colors.textGray,
+    ...typography.bodySmall,
   },
   draftStatusTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#eee',
+    backgroundColor: colors.divider,
     alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.lg,
   },
   draftStatusText: {
-    color: '#666',
-    fontSize: 12,
-    marginLeft: 4,
+    color: colors.textGray,
+    ...typography.caption,
+    marginLeft: spacing.xs,
   },
 });
 

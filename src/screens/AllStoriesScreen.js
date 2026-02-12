@@ -1,13 +1,10 @@
 import React from 'react';
-import { StyleSheet, View, FlatList, TouchableOpacity, Image, Dimensions } from 'react-native';
-import { Text } from 'react-native';
+import { StyleSheet, View, FlatList, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-const { width } = Dimensions.get('window');
+import { ScreenHeader, StoryCardRow, EmptyState } from '../components';
+import { colors, spacing } from '../theme';
 
 export default function AllStoriesScreen({ navigation }) {
-
-  // Sample data for stories
   const stories = [
     {
       id: '1',
@@ -83,73 +80,35 @@ export default function AllStoriesScreen({ navigation }) {
     },
   ];
 
-  // No filters or filtering needed anymore
-
-  const renderStoryItem = ({ item }) => (
-    <TouchableOpacity 
-      style={styles.storyCard}
-      onPress={() => navigation.navigate('BookDetail', { book: item })}
-    >
-      <Image source={{ uri: item.cover }} style={styles.storyCover} />
-      <View style={styles.storyInfo}>
-        <Text style={styles.storyTitle} numberOfLines={1}>{item.title}</Text>
-        <Text style={styles.storyAuthor} numberOfLines={1}>by {item.author}</Text>
-        
-        <View style={styles.storyStats}>
-          <View style={styles.statItem}>
-            <Ionicons name="eye-outline" size={14} color="#666" />
-            <Text style={styles.statText}>{item.reads}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Ionicons name="heart-outline" size={14} color="#666" />
-            <Text style={styles.statText}>{item.likes}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Ionicons name="chatbubble-outline" size={14} color="#666" />
-            <Text style={styles.statText}>{item.comments}</Text>
-          </View>
-        </View>
-        
-        <View style={styles.tagsRow}>
-          <View style={styles.genreTag}>
-            <Text style={styles.tagText}>{item.genre}</Text>
-          </View>
-          {item.completed && (
-            <View style={[styles.genreTag, styles.completedTag]}>
-              <Text style={styles.tagText}>Completed</Text>
-            </View>
-          )}
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>All Stories</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Search')}>
-          <Ionicons name="search" size={24} color="#333" />
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title="All Stories"
+        onBackPress={() => navigation.goBack()}
+        rightAction={
+          <TouchableOpacity onPress={() => navigation.navigate('Search')} style={styles.iconButton}>
+            <Ionicons name="search" size={24} color={colors.textDark} />
+          </TouchableOpacity>
+        }
+      />
 
-      {/* Stories List */}
       <FlatList
         data={stories}
-        renderItem={renderStoryItem}
+        renderItem={({ item }) => (
+          <StoryCardRow
+            story={item}
+            onPress={() => navigation.navigate('BookDetail', { book: item })}
+          />
+        )}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.storiesContainer}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Ionicons name="book-outline" size={64} color="#ccc" />
-            <Text style={styles.emptyText}>No stories found</Text>
-            <Text style={styles.emptySubtext}>Try a different search or filter</Text>
-          </View>
+          <EmptyState
+            icon="book-outline"
+            title="No stories found"
+            subtitle="Try a different search or filter"
+          />
         }
       />
     </View>
@@ -159,104 +118,16 @@ export default function AllStoriesScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  iconButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
-    paddingTop: 50,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
   },
   storiesContainer: {
-    padding: 16,
-    paddingTop: 8,
-  },
-  storyCard: {
-    flexDirection: 'row',
-    marginBottom: 16,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    overflow: 'hidden',
-    padding: 12,
-  },
-  storyCover: {
-    width: 90,
-    height: 130,
-    borderRadius: 8,
-  },
-  storyInfo: {
-    flex: 1,
-    marginLeft: 12,
-    justifyContent: 'space-between',
-  },
-  storyTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  storyAuthor: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 4,
-  },
-  storyStats: {
-    flexDirection: 'row',
-    marginTop: 8,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  statText: {
-    marginLeft: 4,
-    fontSize: 12,
-    color: '#666',
-  },
-  tagsRow: {
-    flexDirection: 'row',
-    marginTop: 8,
-  },
-  genreTag: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 8,
-  },
-  completedTag: {
-    backgroundColor: '#4caf50',
-  },
-  tagText: {
-    fontSize: 12,
-    color: '#fff',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 60,
-  },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#666',
-    marginTop: 16,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: '#999',
-    marginTop: 8,
+    padding: spacing.lg,
+    paddingTop: spacing.sm,
   },
 });

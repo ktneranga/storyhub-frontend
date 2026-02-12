@@ -1,13 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { StyleSheet, View, FlatList, TouchableOpacity, Text, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ScreenHeader, Badge } from '../components';
+import { colors, spacing, typography, borderRadius } from '../theme';
 
 export default function ChaptersScreen({ route, navigation }) {
   const { book } = route.params;
   const [sortType, setSortType] = useState('newest');
   const [showSortOptions, setShowSortOptions] = useState(false);
 
-  // Sample chapters data - In a real app, this would come from an API
   const chaptersData = [
     {
       id: 1,
@@ -43,21 +44,37 @@ export default function ChaptersScreen({ route, navigation }) {
     }
   ];
 
+  const sortOptions = [
+    { key: 'newest', label: 'Newest First' },
+    { key: 'oldest', label: 'Oldest First' },
+    { key: 'wordCount', label: 'Word Count' },
+  ];
+
+  const sortedData = useMemo(() => {
+    const sorted = [...chaptersData];
+    switch (sortType) {
+      case 'newest':
+        return sorted.sort((a, b) => new Date(b.lastUpdated) - new Date(a.lastUpdated));
+      case 'oldest':
+        return sorted.sort((a, b) => new Date(a.lastUpdated) - new Date(b.lastUpdated));
+      case 'wordCount':
+        return sorted.sort((a, b) => b.wordCount - a.wordCount);
+      default:
+        return sorted;
+    }
+  }, [sortType]);
+
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Chapters</Text>
-        <TouchableOpacity 
-          style={styles.sortButton}
-          onPress={() => setShowSortOptions(true)}
-        >
-          <Ionicons name="filter-outline" size={24} color="#000" />
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title="Chapters"
+        onBackPress={() => navigation.goBack()}
+        rightAction={
+          <TouchableOpacity style={styles.sortButton} onPress={() => setShowSortOptions(true)}>
+            <Ionicons name="filter-outline" size={24} color={colors.black} />
+          </TouchableOpacity>
+        }
+      />
 
       {/* Sort Options Modal */}
       <Modal
@@ -66,85 +83,43 @@ export default function ChaptersScreen({ route, navigation }) {
         animationType="fade"
         onRequestClose={() => setShowSortOptions(false)}
       >
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.modalOverlay}
           activeOpacity={1}
           onPress={() => setShowSortOptions(false)}
         >
           <View style={styles.sortModal}>
             <Text style={styles.sortTitle}>Sort Chapters By</Text>
-            <TouchableOpacity 
-              style={[styles.sortOption, sortType === 'newest' && styles.selectedSort]}
-              onPress={() => {
-                setSortType('newest');
-                setShowSortOptions(false);
-              }}
-            >
-              <Text style={[styles.sortText, sortType === 'newest' && styles.selectedSortText]}>
-                Newest First
-              </Text>
-              {sortType === 'newest' && (
-                <Ionicons name="checkmark" size={20} color="#ff5722" />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.sortOption, sortType === 'oldest' && styles.selectedSort]}
-              onPress={() => {
-                setSortType('oldest');
-                setShowSortOptions(false);
-              }}
-            >
-              <Text style={[styles.sortText, sortType === 'oldest' && styles.selectedSortText]}>
-                Oldest First
-              </Text>
-              {sortType === 'oldest' && (
-                <Ionicons name="checkmark" size={20} color="#ff5722" />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.sortOption, sortType === 'wordCount' && styles.selectedSort]}
-              onPress={() => {
-                setSortType('wordCount');
-                setShowSortOptions(false);
-              }}
-            >
-              <Text style={[styles.sortText, sortType === 'wordCount' && styles.selectedSortText]}>
-                Word Count
-              </Text>
-              {sortType === 'wordCount' && (
-                <Ionicons name="checkmark" size={20} color="#ff5722" />
-              )}
-            </TouchableOpacity>
+            {sortOptions.map(option => (
+              <TouchableOpacity
+                key={option.key}
+                style={[styles.sortOption, sortType === option.key && styles.selectedSort]}
+                onPress={() => {
+                  setSortType(option.key);
+                  setShowSortOptions(false);
+                }}
+              >
+                <Text style={[styles.sortText, sortType === option.key && styles.selectedSortText]}>
+                  {option.label}
+                </Text>
+                {sortType === option.key && (
+                  <Ionicons name="checkmark" size={20} color={colors.primary} />
+                )}
+              </TouchableOpacity>
+            ))}
           </View>
         </TouchableOpacity>
       </Modal>
 
-      {/* Chapters List */}
       {/* Sort Info */}
       <View style={styles.sortInfo}>
         <Text style={styles.sortInfoText}>
-          Sorted by: {
-            sortType === 'newest' ? 'Newest First' :
-            sortType === 'oldest' ? 'Oldest First' :
-            'Word Count'
-          }
+          Sorted by: {sortOptions.find(o => o.key === sortType)?.label}
         </Text>
       </View>
 
       <FlatList
-        data={useMemo(() => {
-          const sortedData = [...chaptersData];
-          switch (sortType) {
-            case 'newest':
-              return sortedData.sort((a, b) => new Date(b.lastUpdated) - new Date(a.lastUpdated));
-            case 'oldest':
-              return sortedData.sort((a, b) => new Date(a.lastUpdated) - new Date(b.lastUpdated));
-            case 'wordCount':
-              return sortedData.sort((a, b) => b.wordCount - a.wordCount);
-            default:
-              return sortedData;
-          }
-        }, [chaptersData, sortType])}
+        data={sortedData}
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.chapterItem}
@@ -153,12 +128,10 @@ export default function ChaptersScreen({ route, navigation }) {
             <View style={styles.chapterInfo}>
               <View style={styles.chapterHeader}>
                 <Text style={styles.chapterNumber}>Chapter {item.id}</Text>
-                <View style={[
-                  styles.statusBadge, 
-                  { backgroundColor: item.status === 'Published' ? '#4CAF50' : '#FFA000' }
-                ]}>
-                  <Text style={styles.statusText}>{item.status}</Text>
-                </View>
+                <Badge
+                  label={item.status}
+                  variant={item.status === 'Published' ? 'success' : 'warning'}
+                />
               </View>
               <Text style={styles.chapterTitle}>{item.title}</Text>
               <Text style={styles.chapterDescription} numberOfLines={2}>
@@ -170,7 +143,7 @@ export default function ChaptersScreen({ route, navigation }) {
                 <Text style={styles.metaText}>{item.lastUpdated}</Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={20} color="#666" />
+            <Ionicons name="chevron-forward" size={20} color={colors.textGray} />
           </TouchableOpacity>
         )}
         keyExtractor={(item) => item.id.toString()}
@@ -183,91 +156,7 @@ export default function ChaptersScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 50,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  placeholder: {
-    width: 40,
-  },
-  listContent: {
-    padding: 16,
-  },
-  chapterItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  chapterInfo: {
-    flex: 1,
-    marginRight: 16,
-  },
-  chapterHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  chapterNumber: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#666',
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
-  },
-  statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  chapterTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 4,
-    color: '#333',
-  },
-  chapterDescription: {
-    fontSize: 14,
-    color: '#666',
-    lineHeight: 20,
-    marginBottom: 8,
-  },
-  chapterMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  metaText: {
-    fontSize: 12,
-    color: '#888',
-  },
-  metaDot: {
-    fontSize: 12,
-    color: '#888',
-    marginHorizontal: 6,
+    backgroundColor: colors.background,
   },
   sortButton: {
     width: 40,
@@ -275,52 +164,101 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  listContent: {
+    padding: spacing.lg,
+  },
+  chapterItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  chapterInfo: {
+    flex: 1,
+    marginRight: spacing.lg,
+  },
+  chapterHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  chapterNumber: {
+    ...typography.bodySmallBold,
+    color: colors.textGray,
+  },
+  chapterTitle: {
+    ...typography.heading,
+    marginBottom: spacing.xs,
+    color: colors.textDark,
+  },
+  chapterDescription: {
+    ...typography.bodySmall,
+    color: colors.textGray,
+    lineHeight: 20,
+    marginBottom: spacing.sm,
+  },
+  chapterMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  metaText: {
+    ...typography.caption,
+    color: colors.textMuted,
+  },
+  metaDot: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginHorizontal: 6,
+  },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
   },
   sortModal: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 20,
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.tag,
+    padding: spacing.xl,
     width: '80%',
     maxWidth: 300,
   },
   sortTitle: {
-    fontSize: 18,
+    ...typography.heading,
     fontWeight: 'bold',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
     textAlign: 'center',
   },
   sortOption: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.md,
   },
   selectedSort: {
-    backgroundColor: '#fff2ee',
+    backgroundColor: colors.primaryLight,
   },
   sortText: {
-    fontSize: 16,
-    color: '#333',
+    ...typography.body,
+    color: colors.textDark,
   },
   selectedSortText: {
-    color: '#ff5722',
+    color: colors.primary,
     fontWeight: '500',
   },
   sortInfo: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   sortInfoText: {
-    fontSize: 14,
-    color: '#666',
+    ...typography.bodySmall,
+    color: colors.textGray,
   },
 });

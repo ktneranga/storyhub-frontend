@@ -1,26 +1,21 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { colors, spacing, typography, borderRadius } from '../theme';
 
 const EditChapterScreen = ({ navigation, route }) => {
   const { chapterNumber = 1, chapterTitle = `Chapter ${chapterNumber}` } = route.params || {};
   const [content, setContent] = useState('');
-  const [status, setStatus] = useState('draft'); // 'draft' or 'published'
+  const [status, setStatus] = useState('draft');
 
   const handleSaveDraft = () => {
-    // Save chapter content as draft
     setStatus('draft');
-    // TODO: Save to backend/storage with status: 'draft'
     console.log('Saved as draft');
-    // Optionally show a toast/alert confirming save
   };
 
   const handlePublish = () => {
-    // Publish the chapter
     setStatus('published');
-    // TODO: Save to backend/storage with status: 'published'
     console.log('Chapter published');
-    // Show success message and navigate back
     navigation.goBack();
   };
 
@@ -29,7 +24,7 @@ const EditChapterScreen = ({ navigation, route }) => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
+          <Ionicons name="arrow-back" size={24} color={colors.black} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>Edit Chapter</Text>
@@ -49,7 +44,7 @@ const EditChapterScreen = ({ navigation, route }) => {
           style={styles.editor}
           multiline
           placeholder="Start writing your story..."
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.textLight}
           value={content}
           onChangeText={setContent}
           textAlignVertical="top"
@@ -65,23 +60,23 @@ const EditChapterScreen = ({ navigation, route }) => {
           <Text style={styles.italicText}>I</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.toolbarButton}>
-          <Ionicons name="list" size={24} color="#000" />
+          <Ionicons name="list" size={24} color={colors.black} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.toolbarButton}>
-          <Ionicons name="menu" size={24} color="#000" />
+          <Ionicons name="menu" size={24} color={colors.black} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.toolbarButton}>
-          <Ionicons name="menu-outline" size={24} color="#000" />
+          <Ionicons name="menu-outline" size={24} color={colors.black} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.toolbarButton}>
-          <Ionicons name="menu-outline" size={24} color="#000" />
+          <Ionicons name="menu-outline" size={24} color={colors.black} />
         </TouchableOpacity>
         <View style={styles.toolbarSpacer} />
-        <TouchableOpacity 
+        <TouchableOpacity
           style={[styles.publishButtonContainer, status === 'published' && styles.publishedButton]}
           onPress={handlePublish}
         >
-          <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+          <Ionicons name="checkmark-circle-outline" size={20} color={colors.white} />
           <Text style={styles.publishButtonText}>
             {status === 'published' ? 'Published' : 'Publish'}
           </Text>
@@ -94,57 +89,54 @@ const EditChapterScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
-    paddingTop: 50,
+    padding: spacing.lg,
+    paddingTop: spacing.statusBarPadding,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   headerCenter: {
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    ...typography.heading,
   },
   statusBadge: {
-    fontSize: 11,
-    color: '#666',
+    ...typography.tiny,
+    color: colors.textGray,
     marginTop: 2,
   },
   saveButton: {
-    color: '#ff5722',
-    fontSize: 16,
-    fontWeight: '600',
+    color: colors.primary,
+    ...typography.bodyBold,
   },
   chapterTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    padding: 16,
+    ...typography.screenTitle,
+    padding: spacing.lg,
   },
   editorContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   editor: {
     flex: 1,
-    padding: 16,
-    fontSize: 16,
+    padding: spacing.lg,
+    ...typography.body,
     lineHeight: 24,
     minHeight: 500,
   },
   toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 8,
+    padding: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
-    backgroundColor: '#fff',
+    borderTopColor: colors.divider,
+    backgroundColor: colors.background,
   },
   toolbarButton: {
     width: 40,
@@ -154,11 +146,11 @@ const styles = StyleSheet.create({
   },
   boldText: {
     fontWeight: 'bold',
-    fontSize: 18,
+    ...typography.heading,
   },
   italicText: {
     fontStyle: 'italic',
-    fontSize: 18,
+    ...typography.heading,
   },
   toolbarSpacer: {
     flex: 1,
@@ -166,17 +158,17 @@ const styles = StyleSheet.create({
   publishButtonContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    backgroundColor: colors.success,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.pill,
   },
   publishedButton: {
-    backgroundColor: '#666',
+    backgroundColor: colors.textGray,
   },
   publishButtonText: {
-    color: '#fff',
-    marginLeft: 4,
+    color: colors.white,
+    marginLeft: spacing.xs,
     fontWeight: '600',
   },
 });

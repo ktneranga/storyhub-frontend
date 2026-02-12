@@ -1,16 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  StyleSheet, 
-  View, 
-  ScrollView, 
-  TouchableOpacity, 
-  Text,
-  Dimensions,
-  SafeAreaView
+import React, { useState } from 'react';
+import {
+  StyleSheet, View, ScrollView, TouchableOpacity, Text, SafeAreaView
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-const { width } = Dimensions.get('window');
+import { ScreenHeader } from '../components';
+import { colors, spacing, typography, borderRadius } from '../theme';
 
 export default function ReadBookScreen({ route, navigation }) {
   const { book, initialChapter } = route.params;
@@ -18,13 +12,10 @@ export default function ReadBookScreen({ route, navigation }) {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const chaptersCount = parseInt(book.chapters) || 0;
 
-  // Function to toggle bookmark
   const toggleBookmark = () => {
     setIsBookmarked(!isBookmarked);
-    // Here you would typically save this to your app's storage
   };
 
-  // Sample chapter content - In a real app, this would come from an API
   const chapterContent = `Chapter ${currentChapter}
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
@@ -40,11 +31,11 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerButton}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
+          <Ionicons name="arrow-back" size={24} color={colors.black} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{book.title}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>{book.title}</Text>
         <TouchableOpacity style={styles.headerButton}>
-          <Ionicons name="settings-outline" size={24} color="#000" />
+          <Ionicons name="settings-outline" size={24} color={colors.black} />
         </TouchableOpacity>
       </View>
 
@@ -53,10 +44,10 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
         <View style={styles.chapterHeader}>
           <Text style={styles.chapterTitle}>Chapter {currentChapter}</Text>
           <TouchableOpacity onPress={toggleBookmark} style={styles.chapterBookmark}>
-            <Ionicons 
-              name={isBookmarked ? "bookmark" : "bookmark-outline"} 
-              size={24} 
-              color={isBookmarked ? "#ff5722" : "#666"} 
+            <Ionicons
+              name={isBookmarked ? "bookmark" : "bookmark-outline"}
+              size={24}
+              color={isBookmarked ? colors.primary : colors.textGray}
             />
           </TouchableOpacity>
         </View>
@@ -65,12 +56,12 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
 
       {/* Navigation Footer */}
       <View style={styles.footer}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={[styles.navButton, currentChapter === 1 && styles.disabledButton]}
           onPress={() => setCurrentChapter(prev => Math.max(1, prev - 1))}
           disabled={currentChapter === 1}
         >
-          <Ionicons name="chevron-back" size={24} color={currentChapter === 1 ? '#ccc' : '#000'} />
+          <Ionicons name="chevron-back" size={24} color={currentChapter === 1 ? colors.disabled : colors.black} />
           <Text style={[styles.navText, currentChapter === 1 && styles.disabledText]}>Previous</Text>
         </TouchableOpacity>
 
@@ -80,13 +71,13 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           style={[styles.navButton, currentChapter === chaptersCount && styles.disabledButton]}
           onPress={() => setCurrentChapter(prev => Math.min(chaptersCount, prev + 1))}
           disabled={currentChapter === chaptersCount}
         >
           <Text style={[styles.navText, currentChapter === chaptersCount && styles.disabledText]}>Next</Text>
-          <Ionicons name="chevron-forward" size={24} color={currentChapter === chaptersCount ? '#ccc' : '#000'} />
+          <Ionicons name="chevron-forward" size={24} color={currentChapter === chaptersCount ? colors.disabled : colors.black} />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -96,17 +87,17 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    height: 56, // Fixed height to match other screens
-    backgroundColor: '#fff',
+    paddingHorizontal: spacing.lg,
+    height: 56,
+    backgroundColor: colors.background,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   headerButton: {
     width: 40,
@@ -116,64 +107,58 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.bodyBold,
     textAlign: 'center',
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   content: {
     flex: 1,
   },
   contentContainer: {
-    padding: 20,
+    padding: spacing.xl,
   },
   chapterHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   chapterTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
+    ...typography.screenTitle,
+    color: colors.textDark,
   },
   chapterBookmark: {
-    padding: 8,
+    padding: spacing.sm,
   },
   chapterText: {
-    fontSize: 16,
+    ...typography.body,
     lineHeight: 24,
-    color: '#333',
+    color: colors.textDark,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
-    backgroundColor: '#fff',
+    borderTopColor: colors.divider,
+    backgroundColor: colors.background,
   },
   navButton: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   navText: {
-    fontSize: 16,
-    color: '#000',
+    ...typography.body,
+    color: colors.black,
   },
   disabledButton: {
     opacity: 0.5,
   },
   disabledText: {
-    color: '#ccc',
+    color: colors.disabled,
   },
   chapterIndicator: {
-    fontSize: 14,
-    color: '#666',
+    ...typography.bodySmall,
+    color: colors.textGray,
   },
 });

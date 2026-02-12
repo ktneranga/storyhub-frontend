@@ -1,20 +1,12 @@
-import React, { useState, useCallback } from 'react';
-import { 
-  StyleSheet, 
-  View, 
-  ScrollView, 
-  TouchableOpacity, 
-  Image, 
-  Dimensions, 
-  TextInput,
-  Modal,
-  FlatList,
-  Animated,
-  SafeAreaView,
-  Keyboard
+import React, { useState } from 'react';
+import {
+  StyleSheet, View, ScrollView, TouchableOpacity, Image,
+  Dimensions, TextInput, Modal, FlatList, SafeAreaView, Keyboard
 } from 'react-native';
 import { Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { PrimaryButton, Badge, StatRow, SectionHeader } from '../components';
+import { colors, spacing, typography, borderRadius, shadows } from '../theme';
 
 const { width } = Dimensions.get('window');
 
@@ -79,7 +71,7 @@ export default function BookDetailScreen({ route, navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
+          <Ionicons name="arrow-back" size={24} color={colors.white} />
         </TouchableOpacity>
       </View>
 
@@ -90,39 +82,30 @@ export default function BookDetailScreen({ route, navigation }) {
           <View style={styles.bookInfo}>
             <Text style={styles.title}>{book.title}</Text>
             <Text style={styles.author}>by {book.author}</Text>
-            
-            <View style={styles.statsRow}>
-              <View style={styles.stat}>
-                <Ionicons name="eye-outline" size={16} color="#666" />
-                <Text style={styles.statText}>{book.reads} reads</Text>
-              </View>
-              <View style={styles.stat}>
-                <Ionicons name="heart-outline" size={16} color="#666" />
-                <Text style={styles.statText}>{book.likes} likes</Text>
-              </View>
-              <View style={styles.stat}>
-                <Ionicons name="document-text-outline" size={16} color="#666" />
-                <Text style={styles.statText}>{book.chapters} chapters</Text>
-              </View>
-            </View>
+
+            <StatRow
+              stats={[
+                { icon: 'eye-outline', value: book.reads, label: 'reads' },
+                { icon: 'heart-outline', value: book.likes, label: 'likes' },
+                { icon: 'document-text-outline', value: book.chapters, label: 'chapters' },
+              ]}
+              iconSize={16}
+              style={styles.statsRow}
+            />
 
             <View style={styles.tagRow}>
-              <View style={styles.genreTag}>
-                <Text style={styles.genreText}>{book.genre}</Text>
-              </View>
+              <Badge label={book.genre} />
               {book.completed && (
-                <View style={styles.completedTag}>
-                  <Text style={styles.completedText}>Completed</Text>
-                </View>
+                <Badge label="Completed" variant="success" style={styles.tagSpacing} />
               )}
             </View>
 
-            <TouchableOpacity 
-              style={styles.startButton}
+            <PrimaryButton
+              title="Start Reading"
               onPress={() => navigation.navigate('ReadBook', { book, initialChapter: 1 })}
-            >
-              <Text style={styles.startButtonText}>Start Reading</Text>
-            </TouchableOpacity>
+              fullWidth
+              style={styles.startButton}
+            />
           </View>
         </View>
 
@@ -139,9 +122,9 @@ export default function BookDetailScreen({ route, navigation }) {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>About the Author</Text>
           <View style={styles.authorSection}>
-            <Image 
-              source={{ uri: 'https://picsum.photos/100' }} 
-              style={styles.authorImage} 
+            <Image
+              source={{ uri: 'https://picsum.photos/100' }}
+              style={styles.authorImage}
             />
             <View style={styles.authorInfo}>
               <View style={styles.authorHeader}>
@@ -149,25 +132,19 @@ export default function BookDetailScreen({ route, navigation }) {
                   <Text style={styles.authorName}>{book.author}</Text>
                   <Text style={styles.followersText}>{followersCount.toLocaleString()} followers</Text>
                 </View>
-                <TouchableOpacity 
-                  style={[
-                    styles.followButton,
-                    isFollowing && styles.followingButton
-                  ]}
+                <TouchableOpacity
+                  style={[styles.followButton, isFollowing && styles.followingButton]}
                   onPress={() => {
                     setIsFollowing(!isFollowing);
                     setFollowersCount(prev => isFollowing ? prev - 1 : prev + 1);
                   }}
                 >
-                  <Ionicons 
-                    name={isFollowing ? "checkmark" : "add"} 
-                    size={16} 
-                    color={isFollowing ? "#666" : "#fff"} 
+                  <Ionicons
+                    name={isFollowing ? "checkmark" : "add"}
+                    size={16}
+                    color={isFollowing ? colors.textGray : colors.white}
                   />
-                  <Text style={[
-                    styles.followButtonText,
-                    isFollowing && styles.followingButtonText
-                  ]}>
+                  <Text style={[styles.followButtonText, isFollowing && styles.followingButtonText]}>
                     {isFollowing ? 'Following' : 'Follow'}
                   </Text>
                 </TouchableOpacity>
@@ -179,9 +156,9 @@ export default function BookDetailScreen({ route, navigation }) {
 
         {/* Chapters Section */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
+          <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Chapters</Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.viewAllButton}
               onPress={() => navigation.navigate('Chapters', { book })}
             >
@@ -189,8 +166,8 @@ export default function BookDetailScreen({ route, navigation }) {
             </TouchableOpacity>
           </View>
           {[...Array(Math.min(3, parseInt(book.chapters) || 0))].map((_, index) => (
-            <TouchableOpacity 
-              key={index} 
+            <TouchableOpacity
+              key={index}
               style={styles.chapterItem}
               onPress={() => navigation.navigate('ReadBook', { book, initialChapter: index + 1 })}
             >
@@ -198,11 +175,11 @@ export default function BookDetailScreen({ route, navigation }) {
                 <Text style={styles.chapterNumber}>Chapter {index + 1}</Text>
                 <Text style={styles.chapterDate}>2 days ago</Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#666" />
+              <Ionicons name="chevron-forward" size={20} color={colors.textGray} />
             </TouchableOpacity>
           ))}
           {(parseInt(book.chapters) || 0) > 3 && (
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.showMoreChapters}
               onPress={() => navigation.navigate('Chapters', { book })}
             >
@@ -213,33 +190,27 @@ export default function BookDetailScreen({ route, navigation }) {
 
         {/* Comments Section */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
+          <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Comments</Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.viewAllButton}
               onPress={() => setIsCommentsVisible(true)}
             >
               <Text style={styles.viewAllText}>View All ({comments.length})</Text>
             </TouchableOpacity>
           </View>
-          
-          {/* Comments Preview */}
-          <TouchableOpacity 
+
+          <TouchableOpacity
             style={styles.commentsPreview}
             onPress={() => setIsCommentsVisible(true)}
           >
             {comments.slice(0, 2).map((comment, index) => (
-              <View key={comment.id} style={[
-                styles.previewComment,
-                index === 0 && styles.firstPreviewComment
-              ]}>
+              <View key={comment.id} style={[styles.previewComment, index === 0 && styles.firstPreviewComment]}>
                 <Image source={{ uri: comment.avatar }} style={styles.previewAvatar} />
                 <View style={styles.previewContent}>
                   <View style={styles.previewBubble}>
                     <Text style={styles.previewAuthor}>{comment.author}</Text>
-                    <Text style={styles.previewText} numberOfLines={2}>
-                      {comment.text}
-                    </Text>
+                    <Text style={styles.previewText} numberOfLines={2}>{comment.text}</Text>
                   </View>
                   <View style={styles.previewFooter}>
                     <Text style={styles.commentTime}>{comment.time}</Text>
@@ -264,11 +235,8 @@ export default function BookDetailScreen({ route, navigation }) {
         <SafeAreaView style={styles.modalContainer}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <TouchableOpacity 
-                style={styles.closeButton}
-                onPress={() => setIsCommentsVisible(false)}
-              >
-                <Ionicons name="close" size={24} color="#000" />
+              <TouchableOpacity style={styles.closeButton} onPress={() => setIsCommentsVisible(false)}>
+                <Ionicons name="close" size={24} color={colors.black} />
               </TouchableOpacity>
               <Text style={styles.modalTitle}>Comments</Text>
               <View style={styles.headerSpacer} />
@@ -294,7 +262,7 @@ export default function BookDetailScreen({ route, navigation }) {
                         <Text style={styles.actionText}>Reply</Text>
                       </TouchableOpacity>
                     </View>
-                    
+
                     {comment.replies?.length > 0 && (
                       <View style={styles.repliesContainer}>
                         {comment.replies.map(reply => (
@@ -323,7 +291,7 @@ export default function BookDetailScreen({ route, navigation }) {
             />
 
             <View style={styles.modalInputContainer}>
-              <View style={styles.commentInputContainer}>
+              <View style={styles.commentInputRow}>
                 <TextInput
                   style={styles.commentInput}
                   placeholder="Write a comment..."
@@ -331,8 +299,8 @@ export default function BookDetailScreen({ route, navigation }) {
                   maxLength={1000}
                   onSubmitEditing={Keyboard.dismiss}
                 />
-                <TouchableOpacity style={styles.commentButton}>
-                  <Text style={styles.commentButtonText}>Post</Text>
+                <TouchableOpacity style={styles.commentPostButton}>
+                  <Text style={styles.commentPostText}>Post</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -346,7 +314,7 @@ export default function BookDetailScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   header: {
     position: 'absolute',
@@ -354,16 +322,16 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 1,
-    paddingTop: 50,
-    paddingHorizontal: 16,
+    paddingTop: spacing.statusBarPadding,
+    paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   backButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    borderRadius: borderRadius.pill,
+    backgroundColor: colors.overlayLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -373,7 +341,7 @@ const styles = StyleSheet.create({
   coverSection: {
     width: '100%',
     alignItems: 'center',
-    paddingBottom: 24,
+    paddingBottom: spacing.xxl,
   },
   coverImage: {
     width: '100%',
@@ -382,94 +350,53 @@ const styles = StyleSheet.create({
   },
   bookInfo: {
     width: '100%',
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.lg,
     marginTop: -40,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 24,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: spacing.xxl,
+    borderTopRightRadius: spacing.xxl,
+    paddingTop: spacing.xxl,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    ...typography.screenTitle,
+    marginBottom: spacing.sm,
   },
   author: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 16,
+    ...typography.body,
+    color: colors.textGray,
+    marginBottom: spacing.lg,
   },
   statsRow: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  stat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 24,
-  },
-  statText: {
-    marginLeft: 6,
-    color: '#666',
+    marginBottom: spacing.lg,
   },
   tagRow: {
     flexDirection: 'row',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
-  genreTag: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    marginRight: 8,
-  },
-  genreText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  completedTag: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  completedText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
+  tagSpacing: {
+    marginLeft: spacing.sm,
   },
   startButton: {
-    backgroundColor: '#ff5722',
-    paddingVertical: 12,
-    borderRadius: 24,
-    alignItems: 'center',
-  },
-  startButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    borderRadius: borderRadius.pill + 4,
   },
   section: {
-    padding: 16,
+    padding: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: colors.divider,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 12,
+    ...typography.sectionTitle,
+    marginBottom: spacing.md,
   },
   description: {
-    fontSize: 16,
-    color: '#333',
+    ...typography.body,
+    color: colors.textDark,
     lineHeight: 24,
   },
   showMore: {
-    color: '#ff5722',
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 8,
+    color: colors.primary,
+    ...typography.bodySmallBold,
+    marginTop: spacing.sm,
   },
   authorSection: {
     flexDirection: 'row',
@@ -479,7 +406,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    marginRight: 16,
+    marginRight: spacing.lg,
   },
   authorInfo: {
     flex: 1,
@@ -488,193 +415,94 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   authorName: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.bodyBold,
     marginBottom: 2,
   },
   followersText: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 4,
+    ...typography.caption,
+    color: colors.textGray,
+    marginBottom: spacing.xs,
   },
   authorBio: {
-    fontSize: 14,
-    color: '#666',
+    ...typography.bodySmall,
+    color: colors.textGray,
     lineHeight: 20,
   },
   followButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 12,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: borderRadius.tag,
     borderWidth: 1,
-    borderColor: '#ff5722',
+    borderColor: colors.primary,
   },
   followingButton: {
-    backgroundColor: '#fff',
-    borderColor: '#ddd',
+    backgroundColor: colors.background,
+    borderColor: colors.borderLight,
   },
   followButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
-    marginLeft: 4,
+    color: colors.white,
+    ...typography.bodySmallMedium,
+    marginLeft: spacing.xs,
   },
   followingButtonText: {
-    color: '#666',
+    color: colors.textGray,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  viewAllButton: {
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
+  viewAllText: {
+    color: colors.primary,
+    ...typography.bodySmallBold,
   },
   chapterItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   chapterInfo: {
     flex: 1,
   },
   chapterNumber: {
-    fontSize: 16,
-    fontWeight: '500',
-    marginBottom: 4,
+    ...typography.bodyMedium,
+    marginBottom: spacing.xs,
   },
   chapterDate: {
-    fontSize: 14,
-    color: '#666',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  viewAllButton: {
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-  },
-  viewAllText: {
-    color: '#ff5722',
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.bodySmall,
+    color: colors.textGray,
   },
   showMoreChapters: {
-    padding: 16,
+    padding: spacing.lg,
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: colors.divider,
   },
   showMoreText: {
-    color: '#ff5722',
-    fontSize: 14,
-    fontWeight: '600',
+    color: colors.primary,
+    ...typography.bodySmallBold,
   },
-  // Comments Section Styles
-  commentInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 20,
-    padding: 8,
-  },
-  commentInput: {
-    flex: 1,
-    minHeight: 40,
-    paddingHorizontal: 12,
-  },
-  commentButton: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 16,
-    marginLeft: 8,
-  },
-  commentButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  commentsList: {
-    marginTop: 16,
-  },
-  commentItem: {
-    flexDirection: 'row',
-    marginBottom: 24,
-  },
-  commentAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 12,
-  },
-  commentContent: {
-    flex: 1,
-  },
-  commentHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  commentAuthor: {
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  commentTime: {
-    fontSize: 12,
-    color: '#666',
-  },
-  commentText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#333',
-  },
-  commentActions: {
-    flexDirection: 'row',
-    marginTop: 8,
-  },
-  actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  actionText: {
-    marginLeft: 4,
-    fontSize: 12,
-    color: '#666',
-  },
-  replies: {
-    marginTop: 12,
-    marginLeft: 20,
-    borderLeftWidth: 1,
-    borderLeftColor: '#ddd',
-    paddingLeft: 12,
-  },
-  replyItem: {
-    flexDirection: 'row',
-    marginTop: 12,
-  },
-  replyAvatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    marginRight: 8,
-  },
-  replyContent: {
-    flex: 1,
-  },
-  // Facebook-style comment section styles
+  // Comments styles
   commentsPreview: {
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   previewComment: {
     flexDirection: 'row',
-    marginTop: 12,
+    marginTop: spacing.md,
   },
   firstPreviewComment: {
     marginTop: 0,
@@ -682,16 +510,16 @@ const styles = StyleSheet.create({
   previewAvatar: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    marginRight: 12,
+    borderRadius: borderRadius.tag,
+    marginRight: spacing.md,
   },
   previewContent: {
     flex: 1,
   },
   previewBubble: {
-    backgroundColor: '#f0f2f5',
+    backgroundColor: colors.commentBubble,
     borderRadius: 18,
-    padding: 12,
+    padding: spacing.md,
   },
   previewAuthor: {
     fontWeight: '600',
@@ -700,115 +528,138 @@ const styles = StyleSheet.create({
   },
   previewText: {
     fontSize: 13,
-    color: '#1c1e21',
+    color: colors.commentText,
   },
   previewFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    marginLeft: 12,
+    marginTop: spacing.xs,
+    marginLeft: spacing.md,
   },
+  // Modal styles
   modalContainer: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: borderRadius.modal,
+    borderTopRightRadius: borderRadius.modal,
     maxHeight: '90%',
     minHeight: '50%',
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   closeButton: {
-    padding: 4,
+    padding: spacing.xs,
   },
   headerSpacer: {
-    width: 28, // Same width as close button for centering
+    width: 28,
   },
   modalTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.bodyBold,
   },
   modalCommentItem: {
     flexDirection: 'row',
-    padding: 16,
+    padding: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   commentAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   commentContent: {
     flex: 1,
   },
   commentBubble: {
-    backgroundColor: '#f0f2f5',
+    backgroundColor: colors.commentBubble,
     borderRadius: 18,
-    padding: 12,
+    padding: spacing.md,
   },
   commentAuthor: {
     fontWeight: '600',
-    fontSize: 14,
+    ...typography.bodySmall,
     marginBottom: 2,
   },
   commentText: {
-    fontSize: 14,
+    ...typography.bodySmall,
     lineHeight: 20,
-    color: '#1c1e21',
+    color: colors.commentText,
   },
   commentFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 6,
-    marginLeft: 12,
+    marginLeft: spacing.md,
   },
   commentTime: {
-    fontSize: 12,
-    color: '#65676b',
-    marginRight: 16,
+    ...typography.caption,
+    color: colors.commentMeta,
+    marginRight: spacing.lg,
   },
   actionButton: {
-    marginRight: 16,
+    marginRight: spacing.lg,
   },
   actionText: {
-    fontSize: 12,
-    color: '#65676b',
-    fontWeight: '500',
+    ...typography.captionMedium,
+    color: colors.commentMeta,
   },
   repliesContainer: {
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   replyContainer: {
     flexDirection: 'row',
-    marginTop: 8,
-    marginLeft: 24,
+    marginTop: spacing.sm,
+    marginLeft: spacing.xxl,
   },
   replyAvatar: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   replyContent: {
     flex: 1,
   },
   modalInputContainer: {
-    padding: 12,
+    padding: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
-    backgroundColor: '#fff',
-  }
+    borderTopColor: colors.divider,
+    backgroundColor: colors.background,
+  },
+  commentInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    borderRadius: borderRadius.pill,
+    padding: spacing.sm,
+  },
+  commentInput: {
+    flex: 1,
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
+  },
+  commentPostButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.tag,
+    marginLeft: spacing.sm,
+  },
+  commentPostText: {
+    color: colors.white,
+    fontWeight: '600',
+  },
 });

@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, TextInput, ScrollView, TouchableOpacity, Image, FlatList } from 'react-native';
+import { StyleSheet, View, TextInput, TouchableOpacity, FlatList } from 'react-native';
 import { Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ChipGroup, StoryCardRow, EmptyState } from '../components';
+import { colors, spacing, borderRadius } from '../theme';
 
 export default function SearchScreen({ navigation }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [filteredResults, setFilteredResults] = useState([]);
-  
+
   const filters = ['All', 'Fantasy', 'Romance', 'Sci-Fi', 'Mystery', 'Adventure', 'Drama'];
-  
+
   const searchResults = [
     {
       id: '1',
@@ -84,27 +86,21 @@ export default function SearchScreen({ navigation }) {
       description: 'A struggling artist navigates life, love, and ambition in New York City.'
     }
   ];
-  
+
   useEffect(() => {
-    // Filter results whenever search query or filter changes
     filterResults();
   }, [searchQuery, filter]);
 
   const filterResults = () => {
     const results = searchResults.filter(book => {
-      // Apply genre filter if not "All"
       const genreMatch = filter === 'All' || book.genre === filter;
-      
-      // Apply search filter if there's a search query
-      const searchMatch = searchQuery === '' || 
-        book.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      const searchMatch = searchQuery === '' ||
+        book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         book.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
         book.genre.toLowerCase().includes(searchQuery.toLowerCase()) ||
         book.description.toLowerCase().includes(searchQuery.toLowerCase());
-      
       return genreMatch && searchMatch;
     });
-    
     setFilteredResults(results);
   };
 
@@ -113,10 +109,10 @@ export default function SearchScreen({ navigation }) {
       {/* Search Header */}
       <View style={styles.searchHeader}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
+          <Ionicons name="arrow-back" size={24} color={colors.textDark} />
         </TouchableOpacity>
         <View style={styles.searchInputContainer}>
-          <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
+          <Ionicons name="search" size={20} color={colors.textGray} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search for books, authors, genres..."
@@ -126,7 +122,7 @@ export default function SearchScreen({ navigation }) {
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={20} color="#666" />
+              <Ionicons name="close-circle" size={20} color={colors.textGray} />
             </TouchableOpacity>
           )}
         </View>
@@ -134,22 +130,11 @@ export default function SearchScreen({ navigation }) {
 
       {/* Category Filters */}
       <View style={styles.filtersContainer}>
-        <FlatList
+        <ChipGroup
+          items={filters}
+          selectedItems={filter}
+          onSelect={setFilter}
           horizontal
-          showsHorizontalScrollIndicator={false}
-          data={filters}
-          keyExtractor={(item) => item}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[styles.filterChip, filter === item && styles.activeFilter]}
-              onPress={() => setFilter(item)}
-            >
-              <Text style={[styles.filterText, filter === item && styles.activeFilterText]}>
-                {item}
-              </Text>
-            </TouchableOpacity>
-          )}
-          contentContainerStyle={styles.filtersContent}
         />
       </View>
 
@@ -160,52 +145,20 @@ export default function SearchScreen({ navigation }) {
       <FlatList
         data={filteredResults}
         renderItem={({ item }) => (
-          <TouchableOpacity 
-            style={styles.storyCard}
+          <StoryCardRow
+            story={item}
             onPress={() => navigation.navigate('BookDetail', { book: item })}
-          >
-            <Image source={{ uri: item.cover }} style={styles.storyCover} />
-            <View style={styles.storyInfo}>
-              <Text style={styles.storyTitle} numberOfLines={1}>{item.title}</Text>
-              <Text style={styles.storyAuthor} numberOfLines={1}>by {item.author}</Text>
-              
-              <View style={styles.storyStats}>
-                <View style={styles.statItem}>
-                  <Ionicons name="eye-outline" size={14} color="#666" />
-                  <Text style={styles.statText}>{item.reads}</Text>
-                </View>
-                <View style={styles.statItem}>
-                  <Ionicons name="heart-outline" size={14} color="#666" />
-                  <Text style={styles.statText}>{item.likes}</Text>
-                </View>
-                <View style={styles.statItem}>
-                  <Ionicons name="chatbubble-outline" size={14} color="#666" />
-                  <Text style={styles.statText}>{item.comments}</Text>
-                </View>
-              </View>
-              
-              <View style={styles.tagsRow}>
-                <View style={styles.genreTag}>
-                  <Text style={styles.tagText}>{item.genre}</Text>
-                </View>
-                {item.completed && (
-                  <View style={[styles.genreTag, styles.completedTag]}>
-                    <Text style={styles.tagText}>Completed</Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          </TouchableOpacity>
+          />
         )}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.storiesContainer}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Ionicons name="book-outline" size={64} color="#ccc" />
-            <Text style={styles.emptyText}>No stories found</Text>
-            <Text style={styles.emptySubtext}>Try a different search or filter</Text>
-          </View>
+          <EmptyState
+            icon="book-outline"
+            title="No stories found"
+            subtitle="Try a different search or filter"
+          />
         }
       />
     </View>
@@ -215,27 +168,26 @@ export default function SearchScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   searchHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    paddingTop: 50,
-    backgroundColor: '#ff5722',
+    padding: spacing.lg,
+    paddingTop: spacing.statusBarPadding,
+    backgroundColor: colors.primary,
   },
   searchInputContainer: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    borderRadius: 24,
-    marginLeft: 12,
-    paddingHorizontal: 12,
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.pill + 4,
+    marginLeft: spacing.md,
+    paddingHorizontal: spacing.md,
   },
   searchIcon: {
-    marginRight: 8,
+    marginRight: spacing.sm,
   },
   searchInput: {
     flex: 1,
@@ -243,118 +195,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   filtersContainer: {
-    marginVertical: 12,
-  },
-  filtersContent: {
-    paddingHorizontal: 16,
-  },
-  filterChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#f0f0f0',
-    marginRight: 8,
-  },
-  activeFilter: {
-    backgroundColor: '#ff5722',
-  },
-  filterText: {
-    color: '#666',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  activeFilterText: {
-    color: '#fff',
+    marginVertical: spacing.md,
   },
   resultsCount: {
-    paddingHorizontal: 16,
-    paddingBottom: 8,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
     fontWeight: 'bold',
   },
   storiesContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  storyCard: {
-    flexDirection: 'row',
-    marginBottom: 16,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    overflow: 'hidden',
-    padding: 12,
-  },
-  storyCover: {
-    width: 90,
-    height: 130,
-    borderRadius: 8,
-  },
-  storyInfo: {
-    flex: 1,
-    marginLeft: 12,
-    justifyContent: 'space-between',
-  },
-  storyTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 4,
-  },
-  storyAuthor: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
-  },
-  storyStats: {
-    flexDirection: 'row',
-    marginBottom: 8,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  statText: {
-    fontSize: 12,
-    color: '#666',
-    marginLeft: 4,
-  },
-  tagsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  genreTag: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 8,
-  },
-  completedTag: {
-    backgroundColor: '#4caf50',
-  },
-  tagText: {
-    fontSize: 12,
-    color: '#fff',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 40,
-  },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#666',
-    marginTop: 16,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: '#999',
-    marginTop: 8,
-    textAlign: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
   },
 });

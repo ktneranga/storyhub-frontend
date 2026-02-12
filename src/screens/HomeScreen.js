@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet, View, ScrollView, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { AppLogo, SectionHeader, StatRow, Badge } from '../components';
+import { colors, spacing, borderRadius, shadows } from '../theme';
 
 const { width } = Dimensions.get('window');
 
@@ -114,12 +116,9 @@ export default function HomeScreen({ navigation }) {
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.logoContainer}>
-          <Text style={styles.logoText}>Story</Text>
-          <Text style={[styles.logoText, styles.logoHighlight]}>Hub</Text>
-        </View>
+        <AppLogo size="small" />
         <TouchableOpacity onPress={() => navigation.navigate('Search')}>
-          <Ionicons name="search" size={24} color="#ff5722" />
+          <Ionicons name="search" size={24} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
@@ -149,24 +148,22 @@ export default function HomeScreen({ navigation }) {
         </TouchableOpacity>
       </ScrollView>
 
-
       {/* Featured Stories */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Featured Stories</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('AllStories')}>
-          <Text style={styles.viewAllButton}>View All</Text>
-        </TouchableOpacity>
-      </View>
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false} 
+      <SectionHeader
+        title="Featured Stories"
+        actionText="View All"
+        onActionPress={() => navigation.navigate('AllStories')}
+      />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
         style={styles.featuredContainer}
         decelerationRate="fast"
       >
         <View style={styles.gridContainer}>
           {featuredStories.map(story => (
-            <TouchableOpacity 
-              key={story.id} 
+            <TouchableOpacity
+              key={story.id}
               style={styles.storyCard}
               onPress={() => navigation.navigate('BookDetail', { book: story })}
             >
@@ -175,19 +172,16 @@ export default function HomeScreen({ navigation }) {
                 <View style={styles.storyInfo}>
                   <Text style={styles.storyTitle} numberOfLines={2}>{story.title}</Text>
                   <Text style={styles.storyAuthor} numberOfLines={1}>by {story.author}</Text>
-                  <View style={styles.storyStats}>
-                    <View style={styles.statItem}>
-                      <Ionicons name="eye-outline" size={14} color="#fff" />
-                      <Text style={styles.statText}>{story.reads} reads</Text>
-                    </View>
-                    <View style={styles.statItem}>
-                      <Ionicons name="heart-outline" size={14} color="#fff" />
-                      <Text style={styles.statText}>{story.likes} likes</Text>
-                    </View>
-                  </View>
-                  <View style={styles.genreTag}>
-                    <Text style={styles.genreText}>{story.genre}</Text>
-                  </View>
+                  <StatRow
+                    stats={[
+                      { icon: 'eye-outline', value: story.reads, label: 'reads' },
+                      { icon: 'heart-outline', value: story.likes, label: 'likes' },
+                    ]}
+                    iconColor={colors.white}
+                    textColor={colors.white}
+                    style={styles.storyStats}
+                  />
+                  <Badge label={story.genre} />
                 </View>
               </View>
             </TouchableOpacity>
@@ -195,21 +189,20 @@ export default function HomeScreen({ navigation }) {
         </View>
       </ScrollView>
 
-            {/* Trending Now */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Trending Now</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('AllStories', { filter: 'trending' })}>
-          <Text style={styles.viewAllButton}>View All</Text>
-        </TouchableOpacity>
-      </View>
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false} 
+      {/* Trending Now */}
+      <SectionHeader
+        title="Trending Now"
+        actionText="View All"
+        onActionPress={() => navigation.navigate('AllStories', { filter: 'trending' })}
+      />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
         style={styles.trendingContainer}
       >
         {trendingStories.map(story => (
-          <TouchableOpacity 
-            key={story.id} 
+          <TouchableOpacity
+            key={story.id}
             style={styles.trendingCard}
             onPress={() => navigation.navigate('BookDetail', { book: story })}
           >
@@ -218,160 +211,71 @@ export default function HomeScreen({ navigation }) {
               <Text style={styles.trendingBadge}>{story.trending}</Text>
               <Text style={styles.trendingTitle} numberOfLines={2}>{story.title}</Text>
               <Text style={styles.trendingAuthor} numberOfLines={1}>by {story.author}</Text>
-              <View style={styles.trendingStats}>
-                <View style={styles.trendingStatItem}>
-                  <Ionicons name="eye-outline" size={12} color="#666" />
-                  <Text style={styles.trendingStatText}>{story.reads}</Text>
-                </View>
-                <View style={styles.trendingStatItem}>
-                  <Ionicons name="heart-outline" size={12} color="#666" />
-                  <Text style={styles.trendingStatText}>{story.likes}</Text>
-                </View>
-              </View>
+              <StatRow
+                stats={[
+                  { icon: 'eye-outline', value: story.reads },
+                  { icon: 'heart-outline', value: story.likes },
+                ]}
+                iconSize={12}
+              />
             </View>
           </TouchableOpacity>
         ))}
       </ScrollView>
-
     </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  trendingContainer: {
-    paddingLeft: 16,
-    marginBottom: 24,
-  },
-  trendingCard: {
-    width: width * 0.6,
-    marginRight: 16,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  trendingCover: {
-    width: '100%',
-    height: 180,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-  },
-  trendingContent: {
-    padding: 12,
-  },
-  trendingBadge: {
-    color: '#ff5722',
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  trendingTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 4,
-    color: '#333',
-  },
-  trendingAuthor: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
-  },
-  trendingStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  trendingStatItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  trendingStatText: {
-    marginLeft: 4,
-    fontSize: 12,
-    color: '#666',
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
-    paddingTop: 50,
+    padding: spacing.lg,
+    paddingTop: spacing.statusBarPadding,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  logoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  logoText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  logoHighlight: {
-    color: '#ff5722',
-    marginLeft: 4,
+    borderBottomColor: colors.divider,
   },
   filterContainer: {
-    paddingVertical: 12,
-    paddingLeft: 16,
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   filterButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    marginRight: 8,
-    borderRadius: 20,
-    backgroundColor: '#f5f5f5',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    marginRight: spacing.sm,
+    borderRadius: borderRadius.pill,
+    backgroundColor: colors.chipInactive,
   },
   filterButtonActive: {
-    backgroundColor: '#ff5722',
+    backgroundColor: colors.primary,
   },
   filterText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textGray,
     fontWeight: '500',
   },
   filterTextActive: {
-    color: '#fff',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  viewAllButton: {
-    color: '#ff5722',
-    fontSize: 14,
-    fontWeight: '600',
+    color: colors.white,
   },
   featuredContainer: {
-    paddingLeft: 16,
+    paddingLeft: spacing.lg,
   },
   gridContainer: {
     flexDirection: 'row',
-    padding: 8,
+    padding: spacing.sm,
   },
   storyCard: {
-    width: (width - 80) / 2, // 2 columns with spacing
+    width: (width - 80) / 2,
     height: 240,
-    marginRight: 12,
-    borderRadius: 12,
+    marginRight: spacing.md,
+    borderRadius: borderRadius.lg,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -386,8 +290,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: '100%',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    padding: 20,
+    backgroundColor: colors.overlay,
+    padding: spacing.xl,
     justifyContent: 'flex-end',
   },
   storyInfo: {
@@ -396,40 +300,54 @@ const styles = StyleSheet.create({
   storyTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 4,
+    color: colors.white,
+    marginBottom: spacing.xs,
     lineHeight: 22,
   },
   storyAuthor: {
     fontSize: 14,
-    color: '#fff',
-    marginBottom: 8,
+    color: colors.white,
+    marginBottom: spacing.sm,
     opacity: 0.9,
   },
   storyStats: {
-    flexDirection: 'row',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 20,
+  trendingContainer: {
+    paddingLeft: spacing.lg,
+    marginBottom: spacing.xxl,
   },
-  statText: {
-    color: '#fff',
-    marginLeft: 6,
-    fontSize: 14,
+  trendingCard: {
+    width: width * 0.6,
+    marginRight: spacing.lg,
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.lg,
+    ...shadows.card,
   },
-  genreTag: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    alignSelf: 'flex-start',
+  trendingCover: {
+    width: '100%',
+    height: 180,
+    borderTopLeftRadius: borderRadius.lg,
+    borderTopRightRadius: borderRadius.lg,
   },
-  genreText: {
-    color: '#fff',
-    fontSize: 14,
+  trendingContent: {
+    padding: spacing.md,
+  },
+  trendingBadge: {
+    color: colors.primary,
+    fontSize: 12,
     fontWeight: '600',
+    marginBottom: spacing.xs,
+  },
+  trendingTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: spacing.xs,
+    color: colors.textDark,
+  },
+  trendingAuthor: {
+    fontSize: 14,
+    color: colors.textGray,
+    marginBottom: spacing.sm,
   },
 });

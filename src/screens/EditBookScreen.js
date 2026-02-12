@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, TextInput 
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { ScreenHeader, PrimaryButton, ChipGroup } from '../components';
+import { colors, spacing, typography, borderRadius } from '../theme';
 
 const EditBookScreen = ({ navigation, route }) => {
   const [book, setBook] = useState(route.params?.draft || {
@@ -15,7 +17,7 @@ const EditBookScreen = ({ navigation, route }) => {
   });
 
   const categories = [
-    'Fantasy', 'කෙටි කථා', 'Romance', 'Sci-Fi', 'Mystery',
+    'Fantasy', '\u1780\u17C1\u178F\u17B7\u1780\u1790\u17B6', 'Romance', 'Sci-Fi', 'Mystery',
     'Horror', 'Adventure', 'Young Adult',
     'Historical Fiction', 'Non-Fiction', 'Poetry'
   ];
@@ -24,7 +26,7 @@ const EditBookScreen = ({ navigation, route }) => {
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    
+
     if (status !== 'granted') {
       alert('Sorry, we need camera roll permissions to change the cover!');
       return;
@@ -38,37 +40,38 @@ const EditBookScreen = ({ navigation, route }) => {
     });
 
     if (!result.canceled) {
-      // Resize to optimal size while maintaining quality
       const manipResult = await manipulateAsync(
         result.assets[0].uri,
-        [{ resize: { width: 800 } }], // Maintains aspect ratio
+        [{ resize: { width: 800 } }],
         { compress: 0.8, format: SaveFormat.JPEG }
       );
-      
+
       setBook({ ...book, cover: manipResult.uri });
     }
   };
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Edit Book</Text>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.saveButton}>Save</Text>
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title="Edit Book"
+        onBackPress={() => navigation.goBack()}
+        rightAction={
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Text style={styles.saveButton}>Save</Text>
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView style={styles.content}>
         {/* Cover Image */}
         <View style={styles.coverContainer}>
           <Image source={{ uri: book.cover }} style={styles.coverImage} />
-          <TouchableOpacity style={styles.changeCoverButton} onPress={pickImage}>
-            <Text style={styles.changeCoverText}>Change Cover</Text>
-          </TouchableOpacity>
+          <PrimaryButton
+            title="Change Cover"
+            onPress={pickImage}
+            size="small"
+            style={styles.changeCoverButton}
+          />
         </View>
 
         {/* Title */}
@@ -97,31 +100,13 @@ const EditBookScreen = ({ navigation, route }) => {
         {/* Categories */}
         <View style={styles.inputContainer}>
           <Text style={styles.label}>Categories</Text>
-          <View style={styles.categoriesContainer}>
-            {categories.map((category) => (
-              <TouchableOpacity
-                key={category}
-                style={[
-                  styles.categoryChip,
-                  selectedCategories.includes(category) && styles.selectedCategory
-                ]}
-                onPress={() => {
-                  if (selectedCategories.includes(category)) {
-                    setSelectedCategories(selectedCategories.filter(c => c !== category));
-                  } else {
-                    setSelectedCategories([...selectedCategories, category]);
-                  }
-                }}
-              >
-                <Text style={[
-                  styles.categoryText,
-                  selectedCategories.includes(category) && styles.selectedCategoryText
-                ]}>
-                  {category}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <ChipGroup
+            items={categories}
+            selectedItems={selectedCategories}
+            onSelect={setSelectedCategories}
+            multiSelect
+            style={styles.categoriesContainer}
+          />
         </View>
 
         {/* Status */}
@@ -136,43 +121,35 @@ const EditBookScreen = ({ navigation, route }) => {
         <View style={styles.inputContainer}>
           <Text style={styles.label}>Visibility</Text>
           <View style={styles.visibilityContainer}>
-            <TouchableOpacity 
-              style={[
-                styles.visibilityOption,
-                book.visibility === 'private' && styles.visibilitySelected
-              ]}
+            <TouchableOpacity
+              style={[styles.visibilityOption, book.visibility === 'private' && styles.visibilitySelected]}
               onPress={() => setBook({ ...book, visibility: 'private' })}
             >
-              <Ionicons 
-                name="lock-closed" 
-                size={20} 
-                color={book.visibility === 'private' ? '#ff5722' : '#666'} 
+              <Ionicons
+                name="lock-closed"
+                size={20}
+                color={book.visibility === 'private' ? colors.primary : colors.textGray}
               />
-              <Text style={[
-                styles.visibilityText,
-                book.visibility === 'private' && styles.visibilityTextSelected
-              ]}>Private</Text>
+              <Text style={[styles.visibilityText, book.visibility === 'private' && styles.visibilityTextSelected]}>
+                Private
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[
-                styles.visibilityOption,
-                book.visibility === 'public' && styles.visibilitySelected
-              ]}
+            <TouchableOpacity
+              style={[styles.visibilityOption, book.visibility === 'public' && styles.visibilitySelected]}
               onPress={() => setBook({ ...book, visibility: 'public' })}
             >
-              <Ionicons 
-                name="globe" 
-                size={20} 
-                color={book.visibility === 'public' ? '#ff5722' : '#666'} 
+              <Ionicons
+                name="globe"
+                size={20}
+                color={book.visibility === 'public' ? colors.primary : colors.textGray}
               />
-              <Text style={[
-                styles.visibilityText,
-                book.visibility === 'public' && styles.visibilityTextSelected
-              ]}>Public</Text>
+              <Text style={[styles.visibilityText, book.visibility === 'public' && styles.visibilityTextSelected]}>
+                Public
+              </Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.visibilityHelp}>
-            {book.visibility === 'private' 
+            {book.visibility === 'private'
               ? 'Only you can see this book'
               : 'Everyone can read this book'}
           </Text>
@@ -182,13 +159,11 @@ const EditBookScreen = ({ navigation, route }) => {
         <View style={styles.inputContainer}>
           <View style={styles.chapterHeader}>
             <Text style={styles.label}>Chapters</Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.addChapterButton}
-              onPress={() => navigation.navigate('EditChapter', { 
-                chapterNumber: book.chapters.length + 1 
-              })}
+              onPress={() => navigation.navigate('EditChapter', { chapterNumber: book.chapters.length + 1 })}
             >
-              <Ionicons name="add" size={20} color="#fff" />
+              <Ionicons name="add" size={20} color={colors.white} />
               <Text style={styles.addChapterText}>Add Chapter</Text>
             </TouchableOpacity>
           </View>
@@ -202,13 +177,13 @@ const EditBookScreen = ({ navigation, route }) => {
                 <Text style={styles.chapterStatus}>No content yet</Text>
               </View>
               <TouchableOpacity
-                onPress={() => navigation.navigate('EditChapter', { 
+                onPress={() => navigation.navigate('EditChapter', {
                   chapterNumber: index + 1,
                   chapterTitle: chapter.title,
                   content: chapter.content
                 })}
               >
-                <Ionicons name="create-outline" size={24} color="#666" />
+                <Ionicons name="create-outline" size={24} color={colors.textGray} />
               </TouchableOpacity>
             </TouchableOpacity>
           ))}
@@ -216,14 +191,23 @@ const EditBookScreen = ({ navigation, route }) => {
 
         {/* Bottom Buttons */}
         <View style={styles.bottomButtons}>
-          <TouchableOpacity style={styles.deleteButton}>
-            <Ionicons name="trash-outline" size={20} color="#ff3b30" />
-            <Text style={styles.deleteButtonText}>Delete Book</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.publishButton}>
-            <Ionicons name="share-outline" size={20} color="#fff" />
-            <Text style={styles.publishButtonText}>Publish Book</Text>
-          </TouchableOpacity>
+          <PrimaryButton
+            title="Delete Book"
+            icon="trash-outline"
+            variant="outline"
+            color={colors.error}
+            fullWidth
+            size="small"
+            style={styles.deleteButton}
+          />
+          <PrimaryButton
+            title="Publish Book"
+            icon="share-outline"
+            color={colors.secondary}
+            fullWidth
+            size="small"
+            style={styles.publishButton}
+          />
         </View>
       </ScrollView>
     </View>
@@ -233,221 +217,158 @@ const EditBookScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  visibilityContainer: {
-    flexDirection: 'row',
-    marginTop: 8,
-    gap: 12,
-  },
-  visibilityOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    gap: 8,
-  },
-  visibilitySelected: {
-    backgroundColor: '#fff2ee',
-    borderColor: '#ff5722',
-  },
-  visibilityText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  visibilityTextSelected: {
-    color: '#ff5722',
-    fontWeight: '500',
-  },
-  visibilityHelp: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    paddingTop: 50,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    backgroundColor: colors.background,
   },
   saveButton: {
-    color: '#ff5722',
-    fontSize: 16,
-    fontWeight: '600',
+    color: colors.primary,
+    ...typography.bodyBold,
   },
   content: {
     flex: 1,
   },
   coverContainer: {
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.lg,
   },
   coverImage: {
     width: 200,
     height: 300,
-    borderRadius: 8,
-    marginBottom: 16,
+    borderRadius: borderRadius.md,
+    marginBottom: spacing.lg,
   },
   changeCoverButton: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  changeCoverText: {
-    color: '#fff',
-    fontWeight: '600',
+    borderRadius: borderRadius.pill,
   },
   inputContainer: {
-    padding: 16,
+    padding: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.divider,
   },
   label: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 8,
-    color: '#333',
+    ...typography.bodyBold,
+    marginBottom: spacing.sm,
+    color: colors.textDark,
   },
   titleInput: {
-    fontSize: 16,
-    padding: 8,
+    ...typography.body,
+    padding: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
+    borderBottomColor: colors.borderLight,
   },
   descriptionInput: {
-    fontSize: 16,
-    padding: 8,
+    ...typography.body,
+    padding: spacing.sm,
     height: 100,
     textAlignVertical: 'top',
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
+    borderColor: colors.borderLight,
+    borderRadius: borderRadius.md,
   },
   categoriesContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 8,
-  },
-  categoryChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#f0f0f0',
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  selectedCategory: {
-    backgroundColor: '#ff5722',
-  },
-  categoryText: {
-    color: '#666',
-  },
-  selectedCategoryText: {
-    color: '#fff',
+    marginTop: spacing.sm,
   },
   statusButton: {
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 20,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.xl,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: borderRadius.pill,
     alignSelf: 'flex-start',
   },
   statusText: {
-    color: '#fff',
+    color: colors.white,
     fontWeight: '600',
+  },
+  visibilityContainer: {
+    flexDirection: 'row',
+    marginTop: spacing.sm,
+    gap: spacing.md,
+  },
+  visibilityOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    gap: spacing.sm,
+  },
+  visibilitySelected: {
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primary,
+  },
+  visibilityText: {
+    ...typography.bodySmall,
+    color: colors.textGray,
+  },
+  visibilityTextSelected: {
+    color: colors.primary,
+    fontWeight: '500',
+  },
+  visibilityHelp: {
+    ...typography.caption,
+    color: colors.textGray,
+    marginTop: spacing.sm,
   },
   chapterHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   addChapterButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ff5722',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.pill,
   },
   addChapterText: {
-    color: '#fff',
-    marginLeft: 4,
+    color: colors.white,
+    marginLeft: spacing.xs,
     fontWeight: '600',
   },
   chapterItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
-    backgroundColor: '#f8f8f8',
-    borderRadius: 8,
-    marginBottom: 8,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.md,
+    marginBottom: spacing.sm,
   },
   chapterNumber: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#ff5722',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   chapterNumberText: {
-    color: '#fff',
+    color: colors.white,
     fontWeight: '600',
   },
   chapterInfo: {
     flex: 1,
   },
   chapterTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.bodyBold,
   },
   chapterStatus: {
-    color: '#666',
-    fontSize: 14,
+    color: colors.textGray,
+    ...typography.bodySmall,
   },
   bottomButtons: {
-    padding: 16,
-    gap: 16,
+    padding: spacing.lg,
+    gap: spacing.lg,
   },
   deleteButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#ff3b30',
-    borderRadius: 8,
-  },
-  deleteButtonText: {
-    color: '#ff3b30',
-    marginLeft: 8,
-    fontWeight: '600',
+    borderRadius: borderRadius.md,
   },
   publishButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 12,
-    backgroundColor: '#1a237e',
-    borderRadius: 8,
-  },
-  publishButtonText: {
-    color: '#fff',
-    marginLeft: 8,
-    fontWeight: '600',
+    borderRadius: borderRadius.md,
   },
 });
 
